@@ -24,7 +24,9 @@
   margin: 0;
   border: none;
   border-radius: 50%;
-  background: transparent;
+  /* Solid, matching the row behind it, so title text never shows through */
+  background-color: var(--gqd-row-bg, transparent);
+  background-image: none;
   color: inherit;
   display: flex;
   align-items: center;
@@ -42,17 +44,27 @@
 }
 
 /* Visible only on the hovered or keyboard-focused row; > avoids nested rows */
+/* Opacity stays 1 so the background is fully solid; the icon itself is dimmed instead */
 .gqd-row:hover > .gqd-btn,
 .gqd-row:focus-within > .gqd-btn {
-  opacity: 0.75;
+  opacity: 1;
   pointer-events: auto;
+}
+
+.gqd-btn svg {
+  opacity: 0.75;
 }
 
 .gqd-btn:hover,
 .gqd-btn:focus-visible {
-  opacity: 1 !important;
   color: var(--gqd-danger);
-  background-color: var(--gqd-danger-tint);
+  /* Red tint layered over the solid row colour */
+  background-image: linear-gradient(var(--gqd-danger-tint), var(--gqd-danger-tint));
+}
+
+.gqd-btn:hover svg,
+.gqd-btn:focus-visible svg {
+  opacity: 1;
 }
 
 .gqd-btn:focus-visible {
@@ -76,13 +88,6 @@
 
 @keyframes gqd-pulse {
   50% { opacity: 0.3; }
-}
-
-/* Fade the title text before the icon while hovered */
-.gqd-row:hover .gqd-title,
-.gqd-row:focus-within .gqd-title {
-  -webkit-mask-image: linear-gradient(to right, #000 calc(var(--gqd-cut, 100%) - 20px), transparent var(--gqd-cut, 100%));
-  mask-image: linear-gradient(to right, #000 calc(var(--gqd-cut, 100%) - 20px), transparent var(--gqd-cut, 100%));
 }
 
 /* Row being deleted */

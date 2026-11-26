@@ -159,12 +159,30 @@
     return ctx.row.isConnected;
   }
 
-  /** Fades the title text out just before the trash icon so they don't overlap. */
-  function fadeTitle(ctx) {
-    const titleEl = getTitleEl(ctx.convo);
-    titleEl.classList.add('gqd-title');
-    const cut = ctx.btn.getBoundingClientRect().left - titleEl.getBoundingClientRect().left - 4;
-    titleEl.style.setProperty('--gqd-cut', `${Math.max(cut, 0)}px`);
+  const isOpaque = (color) => {
+    const m = color.match(/rgba?\(([^)]+)\)/);
+    if (!m) return false;
+    const parts = m[1].split(/[\s,/]+/).filter(Boolean);
+    return parts.length < 4 || parseFloat(parts[3]) > 0;
+  };
+
+  /**
+   * Gives the button a solid background matching whatever is painted behind it
+   * (the row's hover highlight, or the sidebar), so it cleanly covers the title.
+   */
+  function paintBackground(ctx) {
+    const r = ctx.btn.getBoundingClientRect();
+    if (!r.width) return;
+    let color = null;
+    for (const el of document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2)) {
+      if (el === ctx.btn || ctx.btn.contains(el)) continue;
+      const bg = getComputedStyle(el).backgroundColor;
+      if (isOpaque(bg)) {
+        color = bg;
+        break;
+      }
+    }
+    ctx.btn.style.setProperty('--gqd-row-bg', color || getComputedStyle(document.body).backgroundColor);
   }
 
   function updateTooltip(ctx) {
@@ -387,7 +405,9 @@
       row.addEventListener('mouseenter', () => {
         const c = rows.get(row);
         updateTooltip(c);
-        requestAnimationFrame(() => fadeTitle(c));
+        // Paint now and again after Gemini's hover-highlight transition finishes.
+        requestAnimationFrame(() => paintBackground(c));
+        setTimeout(() => paintBackground(c), 200);
       });
     }
 
