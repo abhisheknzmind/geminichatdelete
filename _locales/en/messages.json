@@ -1,0 +1,56 @@
+{
+  "extName": { "message": "Quick Delete for Gemini" },
+  "extShortName": { "message": "Quick Delete" },
+  "extDescription": {
+    "message": "Delete Gemini chats faster: a trash icon appears when you hover over a chat in the sidebar."
+  },
+
+  "tooltipDelete": {
+    "message": "Delete “$TITLE$”",
+    "placeholders": { "title": { "content": "$1" } }
+  },
+  "tooltipShiftHint": { "message": "Shift+click to delete without confirming" },
+  "tooltipInstant": { "message": "Deletes immediately" },
+  "ariaDelete": {
+    "message": "Delete chat: $TITLE$",
+    "placeholders": { "title": { "content": "$1" } }
+  },
+
+  "toastDeleted": {
+    "message": "Deleted “$TITLE$”",
+    "placeholders": { "title": { "content": "$1" } }
+  },
+  "toastDeletedGeneric": { "message": "Chat deleted" },
+  "toastNotConfirmed": {
+    "message": "Gemini didn't confirm the deletion. Refresh the page to check whether the chat is gone."
+  },
+  "toastConfirmManually": { "message": "Please confirm the deletion in the popup." },
+  "toastFailed": {
+    "message": "Couldn't delete this chat: $REASON$ Try the ⋮ menu instead.",
+    "placeholders": { "reason": { "content": "$1" } }
+  },
+  "errMenuButton": { "message": "the chat's ⋮ menu didn't open." },
+  "errMenuItem": { "message": "the Delete option wasn't found in the menu." },
+  "errDialog": { "message": "the confirmation popup didn't appear." },
+
+  "optTitle": { "message": "Quick Delete for Gemini" },
+  "optSubtitle": { "message": "Settings are saved automatically and synced across your Chrome browsers." },
+  "optConfirm": { "message": "Ask before deleting" },
+  "optConfirmHelp": {
+    "message": "Show Gemini's “Delete chat?” popup. Turn this off to delete with a single click."
+  },
+  "optShift": { "message": "Shift+click deletes instantly" },
+  "optShiftHelp": { "message": "Hold Shift while clicking the trash icon to skip the popup." },
+  "optName": { "message": "Show the chat name in the popup" },
+  "optNameHelp": { "message": "Replaces Gemini's generic warning text with the name of the chat you're deleting." },
+  "optToasts": { "message": "Show notifications" },
+  "optToastsHelp": { "message": "A short message at the bottom of the page after each delete." },
+  "optKeyboard": { "message": "Keyboard shortcut" },
+  "optKeyboardHelp": {
+    "message": "Press Delete (or ⌘/Ctrl+Backspace) while a chat in the sidebar has keyboard focus."
+  },
+  "optSaved": { "message": "Saved" },
+  "optFooter": {
+    "message": "Not affiliated with or endorsed by Google. This extension collects no data; settings stay in your Chrome profile."
+  }
+}

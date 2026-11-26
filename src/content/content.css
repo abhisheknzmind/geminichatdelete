@@ -1,0 +1,205 @@
+/* Quick Delete for Gemini: injected styles. Every class is prefixed with gqd- to avoid clashes. */
+
+:root {
+  --gqd-danger: #d93025;
+  --gqd-danger-hover: #b3261e;
+  --gqd-danger-tint: rgba(217, 48, 37, 0.1);
+  --gqd-font: "Google Sans", "Google Sans Text", Roboto, Arial, sans-serif;
+}
+
+/* ---------- Trash button ---------- */
+.gqd-row {
+  position: relative !important;
+}
+
+.gqd-btn {
+  position: absolute;
+  top: 50%;
+  right: 44px; /* just left of Gemini's ⋮ button */
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+}
+
+.gqd-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+/* Visible only on the hovered or keyboard-focused row; > avoids nested rows */
+.gqd-row:hover > .gqd-btn,
+.gqd-row:focus-within > .gqd-btn {
+  opacity: 0.75;
+  pointer-events: auto;
+}
+
+.gqd-btn:hover,
+.gqd-btn:focus-visible {
+  opacity: 1 !important;
+  color: var(--gqd-danger);
+  background-color: var(--gqd-danger-tint);
+}
+
+.gqd-btn:focus-visible {
+  outline: 2px solid var(--gqd-danger);
+  outline-offset: 1px;
+}
+
+/* Instant mode (confirmation off, or Shift held): solid red preview */
+.gqd-instant .gqd-row:hover > .gqd-btn:hover,
+.gqd-shift-enabled.gqd-shift .gqd-row:hover > .gqd-btn {
+  opacity: 1;
+  color: #fff;
+  background-color: var(--gqd-danger);
+}
+
+.gqd-btn.gqd-working {
+  opacity: 1 !important;
+  pointer-events: none;
+  animation: gqd-pulse 0.8s ease-in-out infinite;
+}
+
+@keyframes gqd-pulse {
+  50% { opacity: 0.3; }
+}
+
+/* Fade the title text before the icon while hovered */
+.gqd-row:hover .gqd-title,
+.gqd-row:focus-within .gqd-title {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(var(--gqd-cut, 100%) - 20px), transparent var(--gqd-cut, 100%));
+  mask-image: linear-gradient(to right, #000 calc(var(--gqd-cut, 100%) - 20px), transparent var(--gqd-cut, 100%));
+}
+
+/* Row being deleted */
+.gqd-row.gqd-deleting {
+  opacity: 0.4;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+/* ---------- Hide Gemini's menu (and popup in instant mode) while automating ---------- */
+.gqd-busy .mat-mdc-menu-panel,
+.gqd-busy .mat-menu-panel {
+  opacity: 0 !important;
+}
+
+.gqd-busy.gqd-fast .cdk-overlay-container {
+  opacity: 0 !important;
+}
+
+/* ---------- Confirmation popup ---------- */
+.gqd-dialog-title {
+  font-family: var(--gqd-font);
+  margin: 8px 24px 20px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border-left: 4px solid var(--gqd-danger);
+  background: rgba(217, 48, 37, 0.08);
+}
+
+.gqd-dialog-name {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+button.gqd-danger {
+  background-color: var(--gqd-danger) !important;
+  color: #fff !important;
+  border-radius: 100px !important;
+}
+button.gqd-danger:hover {
+  background-color: var(--gqd-danger-hover) !important;
+}
+button.gqd-danger * {
+  color: #fff !important;
+}
+
+/* ---------- Toasts ---------- */
+.gqd-toast-host {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.gqd-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(480px, calc(100vw - 32px));
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #1f1f1f;
+  color: #f1f1f1;
+  font: 500 14px/1.4 var(--gqd-font);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.gqd-toast.gqd-show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.gqd-toast-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+}
+.gqd-toast-success .gqd-toast-icon { background: #1e8e3e; }
+.gqd-toast-error .gqd-toast-icon { background: var(--gqd-danger); }
+.gqd-toast-info .gqd-toast-icon { background: #1a73e8; }
+
+@media (prefers-color-scheme: dark) {
+  .gqd-toast {
+    background: #e8eaed;
+    color: #1f1f1f;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gqd-btn,
+  .gqd-toast,
+  .gqd-row.gqd-deleting {
+    transition: none;
+  }
+  .gqd-btn.gqd-working {
+    animation: none;
+    opacity: 0.5 !important;
+  }
+}
