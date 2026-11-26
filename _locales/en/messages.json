@@ -9,7 +9,7 @@
     "message": "Delete “$TITLE$”",
     "placeholders": { "title": { "content": "$1" } }
   },
-  "tooltipShiftHint": { "message": "Shift+click to delete without confirming" },
+  "tooltipShiftHint": { "message": "⌘/Ctrl+click or Shift+click to delete without confirming" },
   "tooltipInstant": { "message": "Deletes immediately" },
   "ariaDelete": {
     "message": "Delete chat: $TITLE$",
@@ -39,8 +39,8 @@
   "optConfirmHelp": {
     "message": "Show Gemini's “Delete chat?” popup. Turn this off to delete with a single click."
   },
-  "optShift": { "message": "Shift+click deletes instantly" },
-  "optShiftHelp": { "message": "Hold Shift while clicking the trash icon to skip the popup." },
+  "optShift": { "message": "⌘/Ctrl+click or Shift+click deletes instantly" },
+  "optShiftHelp": { "message": "Hold ⌘ (Mac), Ctrl (Windows) or Shift while clicking the trash icon to skip the popup." },
   "optName": { "message": "Show the chat name in the popup" },
   "optNameHelp": { "message": "Replaces Gemini's generic warning text with the name of the chat you're deleting." },
   "optToasts": { "message": "Show notifications" },

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- ⌘+click (Mac) / Ctrl+click (Windows) now deletes instantly, like Shift+click.
+- The trash button has a solid background, so the title no longer shows through it.
+
 ## 1.1.0 (2026-11-26)
 
 - Settings page: ask before deleting, Shift+click instant delete, chat name in popup, notifications, keyboard shortcut.

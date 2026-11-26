@@ -223,9 +223,55 @@
 
   /** Gemini's confirm button. Only strict matches, because we may click it automatically. */
   function findConfirmButton(dialog) {
-    const direct = dialog.querySelector('[data-test-id="confirm-button"]');
-    if (isVisible(direct)) return direct;
-    return [...dialog.querySelectorAll('button')].find((b) => isVisible(b) && hasDeleteWord(textOf(b))) || null;
+    // Search the dialog and the overlay it lives in: Gemini may nest the
+    // buttons outside the element we matched as "the dialog".
+    const scopes = [dialog, dialog.closest('.cdk-overlay-pane'), document.querySelector('.cdk-overlay-container')];
+    for (const scope of scopes) {
+      if (!scope) continue;
+      const direct = scope.querySelector('[data-test-id="confirm-button"]');
+      if (isVisible(direct)) return direct;
+      const match = [...scope.querySelectorAll('button, [role="button"]')].find(
+        (b) => isVisible(b) && !b.disabled && hasDeleteWord(textOf(b))
+      );
+      if (match) return match;
+    }
+    return null;
+  }
+
+  /** Red styling set inline with !important, so Gemini's own styles can't override it. */
+  function styleDanger(btn) {
+    btn.classList.add('gqd-danger');
+    btn.style.setProperty('background-color', 'var(--gqd-danger)', 'important');
+    btn.style.setProperty('color', '#fff', 'important');
+  }
+
+  /**
+   * While the popup is open, keeps the live Delete button red and listens for a
+   * click on it. Gemini can replace the button after it first renders.
+   */
+  function watchDialog(dialog, onConfirm) {
+    const seen = new WeakSet();
+    let confirmed = false;
+    let focused = false;
+    const tick = () => {
+      if (!isVisible(dialog)) return clearInterval(timer);
+      const btn = findConfirmButton(dialog);
+      if (!btn || seen.has(btn)) return;
+      seen.add(btn);
+      styleDanger(btn);
+      btn.addEventListener('click', () => {
+        if (confirmed) return;
+        confirmed = true;
+        onConfirm();
+      });
+      if (!focused) {
+        btn.focus({ preventScroll: true });
+        focused = true;
+      }
+    };
+    const timer = setInterval(tick, 100);
+    setTimeout(() => clearInterval(timer), 60000);
+    tick();
   }
 
   /** Replaces Gemini's generic warning text with the chat's name. */
@@ -331,10 +377,20 @@
       if (!dialog) throw new Error(t('errDialog'));
 
       if (settings.showChatNameInDialog) annotateDialog(dialog, title);
-      const confirm = findConfirmButton(dialog);
+      // The buttons can render a moment after the dialog itself.
+      const confirm = await waitFor(() => findConfirmButton(dialog), 1500);
+      if (!confirm) {
+        log('confirm button not found; dialog buttons:',
+          [...dialog.querySelectorAll('button')].map((b) => ({ text: textOf(b), testId: b.dataset.testId })));
+      }
 
       if (instant && confirm) {
-        confirm.click();
+        // Gemini may have swapped the button after render: click the live one.
+        await sleep(60);
+        (findConfirmButton(dialog) || confirm).click();
+        // If the popup is still open shortly after, click once more.
+        const closed = await waitFor(() => !isVisible(dialog), 800);
+        if (!closed) findConfirmButton(dialog)?.click();
         await reportOutcome(ctx, title);
         return;
       }
@@ -344,11 +400,7 @@
       setPageState('gqd-fast', false);
       setPageState('gqd-busy', false);
       if (instant) toast(t('toastConfirmManually'), 'info');
-      if (confirm) {
-        confirm.classList.add('gqd-danger');
-        confirm.addEventListener('click', () => reportOutcome(ctx, title), { once: true });
-        confirm.focus({ preventScroll: true });
-      }
+      if (confirm) watchDialog(dialog, () => reportOutcome(ctx, title));
     } catch (err) {
       warn(err);
       ctx.row.classList.remove('gqd-deleting');
@@ -395,7 +447,9 @@
       'click',
       (e) => {
         swallow(e);
-        const instant = !settings.confirmBeforeDelete || (settings.shiftSkipsConfirm && e.shiftKey);
+        // Shift, ⌘ (Mac) or Ctrl (Windows/Linux) + click skips the popup.
+        const modifier = e.shiftKey || e.metaKey || e.ctrlKey;
+        const instant = !settings.confirmBeforeDelete || (settings.shiftSkipsConfirm && modifier);
         deleteChat(ctx, instant);
       },
       true
@@ -440,8 +494,11 @@
   // ---------------------------------------------------------------------------
   // Keyboard
   // ---------------------------------------------------------------------------
+  // Holding any of these previews "instant delete" (solid red icon).
+  const INSTANT_KEYS = new Set(['Shift', 'Meta', 'Control']);
+
   function onKeyDown(e) {
-    if (e.key === 'Shift') setPageState('gqd-shift', true);
+    if (INSTANT_KEYS.has(e.key)) setPageState('gqd-shift', true);
     if (!settings.keyboardShortcut || busy) return;
 
     const isDelete = e.key === 'Delete' || (e.key === 'Backspace' && (e.metaKey || e.ctrlKey));
@@ -474,7 +531,9 @@
     });
 
     window.addEventListener('keydown', onKeyDown, true);
-    window.addEventListener('keyup', (e) => e.key === 'Shift' && setPageState('gqd-shift', false));
+    window.addEventListener('keyup', (e) => {
+      if (INSTANT_KEYS.has(e.key) && !e.shiftKey && !e.metaKey && !e.ctrlKey) setPageState('gqd-shift', false);
+    });
     window.addEventListener('blur', () => setPageState('gqd-shift', false));
 
     scan();

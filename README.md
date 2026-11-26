@@ -6,7 +6,7 @@ A Chrome extension that adds a **trash icon** to every chat in Gemini's sidebar.
 
 - **Delete from the sidebar.** The icon appears only on the chat you hover over or focus with the keyboard.
 - **Know what you're deleting.** The "Delete chat?" popup shows the chat's name, and its Delete button is red.
-- **Instant delete.** Shift+click skips the popup. You can also turn the popup off completely in Settings.
+- **Instant delete.** ⌘+click (Mac), Ctrl+click (Windows) or Shift+click skips the popup. You can also turn the popup off completely in Settings.
 - **Keyboard shortcut.** Press `Delete` or `⌘/Ctrl+Backspace` while a sidebar chat has keyboard focus.
 - **Accurate feedback.** The "Deleted" notification appears only after the chat actually leaves the sidebar. If Gemini doesn't confirm the deletion, you get a warning instead.
 - **Safe fallback.** If instant mode can't recognise Gemini's confirm button, it shows the popup and lets you confirm. It never guesses.
@@ -29,7 +29,7 @@ Settings: right-click the extension icon → **Options**, or click **Details →
 | Setting | Default | What it does |
 |---|---|---|
 | Ask before deleting | On | Shows Gemini's "Delete chat?" popup |
-| Shift+click deletes instantly | On | Shift+click skips the popup |
+| ⌘/Ctrl+click or Shift+click deletes instantly | On | Modifier+click skips the popup |
 | Show the chat name in the popup | On | Replaces Gemini's generic warning with the chat's name |
 | Show notifications | On | Success notification after each delete (errors always show) |
 | Keyboard shortcut | On | `Delete` / `⌘/Ctrl+Backspace` on a focused chat |
